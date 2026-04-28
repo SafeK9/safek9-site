@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SafeK9 · Teaching People, Training Dogs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../colors_and_type.css">
+<meta name="ext-resource-dependency" content="../assets/logo-transparent.png" data-resource-id="logoTransparent" />
+<meta name="ext-resource-dependency" content="../assets/hero-dog.jpg" data-resource-id="heroDog" />
+
+<template id="__bundler_thumbnail" data-bg-color="#0A0A0A">
+  <svg viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="200" fill="#0A0A0A"/>
+    <rect x="0" y="0" width="400" height="32" fill="#0A0A0A"/>
+    <rect x="0" y="32" width="400" height="2" fill="#FFCB00"/>
+    <rect x="16" y="8" width="60" height="16" rx="2" fill="#FFCB00" opacity="0.9"/>
+    <rect x="16" y="50" width="180" height="36" rx="2" fill="#fff" opacity="0.95"/>
+    <rect x="16" y="96" width="140" height="14" rx="2" fill="rgba(255,255,255,0.5)"/>
+    <rect x="16" y="118" width="110" height="14" rx="2" fill="rgba(255,255,255,0.4)"/>
+    <rect x="16" y="144" width="100" height="28" rx="3" fill="#FFCB00"/>
+    <rect x="210" y="34" width="190" height="166" fill="rgba(255,255,255,0.08)" rx="2"/>
+    <rect x="16" y="182" width="360" height="1" fill="rgba(255,255,255,0.15)"/>
+  </svg>
+</template>
+<style>
+  html,body { margin:0; padding:0; background:#fff; }
+  *{ box-sizing:border-box; }
+  #root{ min-height:100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+
+<script type="text/babel" src="BookingModal.jsx"></script>
+<script type="text/babel" src="ProgramsPage.jsx"></script>
+<script type="text/babel" src="ApproachPage.jsx"></script>
+<script type="text/babel" src="ContactPage.jsx"></script>
+
+
+<script type="text/babel">
+// Shared header used across all pages
+const Header = ({ current, nav, onBook }) => {
+  const links = [
+    { id: 'home', label: 'Home' },
+    { id: 'programs', label: 'Programs' },
+    { id: 'approach', label: 'Approach' },
+    { id: 'about', label: 'About' },
+    { id: 'contact', label: 'Contact' },
+  ];
+  return (
+    <header style={hdrStyles.nav}>
+      <a href="#" onClick={(e) => { e.preventDefault(); nav('home'); }} style={{ display: 'flex', alignItems: 'center' }}>
+        <img src={window.__resources.logoTransparent} alt="SafeK9" style={hdrStyles.logo} />
+      </a>
+      <nav style={hdrStyles.links}>
+        {links.map(l => (
+          <a key={l.id} href="#" onClick={(e) => { e.preventDefault(); nav(l.id); }}
+             style={{ ...hdrStyles.link, ...(current === l.id ? hdrStyles.on : {}) }}>
+            {l.label}
+          </a>
+        ))}
+      </nav>
+      <div style={{ flex: 1 }} />
+      <button onClick={onBook} style={hdrStyles.cta}>Book consultation</button>
+    </header>
+  );
+};
+
+const hdrStyles = {
+  nav: { background: '#0A0A0A', color: '#fff', display: 'flex', alignItems: 'center', padding: '0 40px', height: 76, gap: 40, position: 'sticky', top: 0, zIndex: 50, borderBottom: '1px solid rgba(255,255,255,0.08)' },
+  logo: { height: 36, display: 'block' },
+  links: { display: 'flex', gap: 30, marginLeft: 20 },
+  link: { color: 'rgba(255,255,255,0.72)', textDecoration: 'none', fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase', padding: '8px 0', borderBottom: '2px solid transparent', cursor: 'pointer', transition: 'color 120ms, border-color 120ms' },
+  on: { color: '#fff', borderColor: '#FFCB00' },
+  cta: { background: '#FFCB00', color: '#0A0A0A', border: 0, padding: '12px 20px', borderRadius: 4, cursor: 'pointer', fontFamily: 'Barlow, sans-serif', fontWeight: 700, fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase' },
+};
+
+Object.assign(window, { SiteHeader: Header });
+
+</script>
+
+<script type="text/babel">
+// Footer
+const SiteFooter = ({ nav }) => (
+  <footer style={ftStyles.root}>
+    <div style={ftStyles.inner}>
+      <div style={ftStyles.top}>
+        <div>
+          <img src={window.__resources.logoTransparent} alt="SafeK9" style={ftStyles.logo} />
+          <div style={ftStyles.tagline}>Teaching People <span style={{color:'#FFCB00',margin:'0 4px'}}>|</span> Training Dogs</div>
+          <div style={ftStyles.addr}>Consultations by appointment.<br/>Reply within 24 hours.</div>
+        </div>
+        <div style={ftStyles.cols}>
+          <FCol title="Programs" items={[['Obedience I','programs'],['Off-leash reliability','programs'],['Personal protection','programs'],['Private coaching','programs'],['Board & train','programs']]} nav={nav} />
+          <FCol title="Company" items={[['About','about'],['Approach','approach'],['Contact','contact']]} nav={nav} />
+          <FCol title="Get in touch" items={[['Email us','contact'],['WhatsApp','contact'],['Book consultation','contact']]} nav={nav} />
+        </div>
+      </div>
+      <div style={ftStyles.bottom}>
+        <div style={ftStyles.copy}>© {new Date().getFullYear()} SafeK9. All rights reserved.</div>
+        <div style={{ display: 'flex', gap: 20 }}>
+          <a style={ftStyles.link}>Privacy</a>
+          <a style={ftStyles.link}>Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+);
+
+const FCol = ({ title, items, nav }) => (
+  <div>
+    <div style={ftStyles.colTitle}>{title}</div>
+    <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+      {items.map(([t, to]) => (
+        <li key={t} style={{ padding: '5px 0' }}>
+          <a style={ftStyles.link} onClick={(e) => { e.preventDefault(); nav(to); }}>{t}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+const ftStyles = {
+  root: { background: '#0A0A0A', color: '#fff', padding: '64px 40px 32px', borderTop: '3px solid #FFCB00' },
+  inner: { maxWidth: 1200, margin: '0 auto' },
+  top: { display: 'grid', gridTemplateColumns: '1.3fr 2fr', gap: 40, paddingBottom: 40, borderBottom: '1px solid rgba(255,255,255,0.1)' },
+  logo: { height: 44, display: 'block', marginBottom: 16 },
+  tagline: { fontFamily: 'Barlow, sans-serif', fontSize: 12, fontWeight: 500, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.7)', marginBottom: 18 },
+  addr: { fontFamily: 'Barlow, sans-serif', fontSize: 14, color: 'rgba(255,255,255,0.6)', lineHeight: 1.55 },
+  cols: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 28 },
+  colTitle: { fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 800, fontSize: 14, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#FFCB00', marginBottom: 14 },
+  link: { color: 'rgba(255,255,255,0.7)', textDecoration: 'none', fontFamily: 'Barlow, sans-serif', fontSize: 14, cursor: 'pointer' },
+  bottom: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 20 },
+  copy: { fontFamily: 'Barlow, sans-serif', fontSize: 12, color: 'rgba(255,255,255,0.5)' },
+};
+
+Object.assign(window, { SiteFooter });
+
+</script>
+
+<script type="text/babel">
+// HomePage
+const HomePage = ({ nav, onBook }) => (
+  <>
+    {/* HERO */}
+    <section style={hp.hero}>
+      <div style={hp.heroInner}>
+        <div style={hp.eyebrow}><span style={hp.bar} />Teaching People <span style={{color:'#FFCB00',margin:'0 8px'}}>|</span> Training Dogs</div>
+        <h1 style={hp.h1}>Train <span style={{color:'#FFCB00'}}>with</span><br/>purpose.</h1>
+        <p style={hp.sub}>Structured obedience and working-dog programs. Six-week foundations. Private coaching. Every owner leaves with a plan — and a dog that follows it.</p>
+        <div style={hp.ctas}>
+          <button onClick={onBook} style={hp.primary}>Book a consultation</button>
+          <button onClick={() => nav('programs')} style={hp.ghost}>See programs →</button>
+        </div>
+        <div style={hp.stats}>
+          <HStat num="15+" label="Years training" />
+          <HStat num="400+" label="Dogs trained" />
+          <HStat num="6wk" label="Foundation program" />
+        </div>
+      </div>
+      <img src={window.__resources.heroDog} alt="" style={hp.heroImg} />
+      <div style={hp.heroGrad} />
+    </section>
+
+    {/* PROGRAMS PREVIEW */}
+    <section style={hp.section}>
+      <div style={hp.inner}>
+        <div style={hp.head}>
+          <div style={hp.eyebrowLight}>Programs</div>
+          <h2 style={hp.h2}>Every program starts with obedience.</h2>
+          <p style={hp.sectionSub}>Nothing replaces foundation. Advanced work — protection, off-leash freedom, behavioural rehabilitation — only holds up on a disciplined base.</p>
+        </div>
+        <div style={hp.progGrid}>
+          <ProgCard tag="Foundation" title="Obedience I" weeks="6 weeks" desc="Heel, sit, down, place, recall. Leash manners. House rules."/>
+          <ProgCard tag="Advanced" title="Off-Leash Reliability" weeks="8 weeks" desc="Distraction-proof obedience away from the leash. Real-world drills." featured/>
+          <ProgCard tag="Working Dog" title="Personal Protection" weeks="12+ weeks" desc="Structured protection work for handlers with a proven foundation."/>
+          <ProgCard tag="1:1" title="Private Coaching" weeks="Per session" desc="Work directly with a trainer. Home visits available."/>
+        </div>
+        <div style={{ textAlign: 'center', marginTop: 40 }}>
+          <button onClick={() => nav('programs')} style={hp.linkBtn}>See all programs →</button>
+        </div>
+      </div>
+    </section>
+
+    {/* APPROACH */}
+    <section style={{ ...hp.section, background: '#0A0A0A', color: '#fff' }}>
+      <div style={hp.inner}>
+        <div style={{ ...hp.head, maxWidth: 680 }}>
+          <div style={{ ...hp.eyebrowLight, color: '#FFCB00', display: 'inline-flex', alignItems: 'center' }}>
+            <span style={hp.bar} />Approach
+          </div>
+          <h2 style={{ ...hp.h2, color: '#fff' }}>Clear. Consistent.<br/><span style={{color:'#FFCB00'}}>Repeatable.</span></h2>
+          <p style={{ ...hp.sectionSub, color: 'rgba(255,255,255,0.7)' }}>We teach people to handle their dogs. The dog gets reliable because the handler is reliable.</p>
+        </div>
+        <div style={hp.steps}>
+          {[
+            ['01','Consult','We meet your dog. We watch, ask questions, plan. One hour. No sales pitch.'],
+            ['02','Foundation','Six weeks of structured obedience. You handle; we coach.'],
+            ['03','Proofing','Real-world distractions. Parks, streets, other dogs.'],
+            ['04','Maintain','Monthly tune-ups. Problems caught early. Reliability for life.'],
+          ].map(([n,t,d]) => (
+            <div key={n} style={hp.step}>
+              <div style={hp.stepNum}>{n}</div>
+              <div style={hp.stepT}>{t}</div>
+              <div style={hp.stepD}>{d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* TESTIMONIALS */}
+    <section style={{ ...hp.section, background: '#FAFAF8' }}>
+      <div style={hp.inner}>
+        <div style={{ ...hp.eyebrowLight, textAlign: 'center', marginBottom: 36 }}>From handlers</div>
+        <div style={hp.quoteGrid}>
+          {[
+            ["Six weeks in and Ranger is a different dog. We're a different household.","Alex M.","Ranger · German Shepherd, 2yr"],
+            ["They taught me how to handle her. That's the part nobody else got right.","Priya D.","Juno · Malinois, 14mo"],
+            ["Off-leash in the park. I didn't think we'd get there. We got there.","Marcus T.","Bear · Shepherd mix, 3yr"],
+          ].map(([q,n,d],i)=>(
+            <figure key={i} style={hp.quoteCard}>
+              <div style={hp.quoteMark}>&ldquo;</div>
+              <blockquote style={hp.quote}>{q}</blockquote>
+              <figcaption style={hp.quoteCap}>
+                <div style={hp.quoteName}>{n}</div>
+                <div style={hp.quoteDog}>{d}</div>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* CTA */}
+    <section style={{ background: '#0A0A0A', padding: '72px 40px' }}>
+      <div style={hp.ctaBlock}>
+        <div>
+          <div style={{ color: '#FFCB00', fontFamily: 'Barlow, sans-serif', fontSize: 12, letterSpacing: '0.16em', textTransform: 'uppercase', fontWeight: 600, marginBottom: 8 }}>Ready to start</div>
+          <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 44, textTransform: 'uppercase', color: '#fff', lineHeight: 1 }}>Build the dog you need.</div>
+          <div style={{ color: 'rgba(255,255,255,0.7)', fontFamily: 'Barlow, sans-serif', fontSize: 15, marginTop: 8 }}>Consultations typically booked two weeks out.</div>
+        </div>
+        <button onClick={onBook} style={{ ...hp.primary, whiteSpace: 'nowrap' }}>Book consultation →</button>
+      </div>
+    </section>
+  </>
+);
+const HStat = ({ num, label }) => (
+  <div>
+    <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 48, lineHeight: 1, color: '#FFCB00' }}>{num}</div>
+    <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)', marginTop: 4 }}>{label}</div>
+  </div>
+);
+const ProgCard = ({ tag, title, weeks, desc, featured }) => {
+  const cs = featured ? { background: '#FFCB00', borderColor: '#FFCB00' } : {};
+  const tc = featured ? { color: '#0A0A0A' } : {};
+  return (
+    <article style={{ ...hp.pCard, ...cs }}>
+      <div style={{ ...hp.pTag, color: featured ? 'rgba(10,10,10,0.7)' : '#6B6B64' }}>{tag}</div>
+      <h3 style={{ ...hp.pTitle, ...tc }}>{title}</h3>
+      <div style={{ ...hp.pWeeks, color: featured ? 'rgba(10,10,10,0.7)' : '#6B6B64' }}>{weeks}</div>
+      <p style={{ ...hp.pDesc, color: featured ? 'rgba(10,10,10,0.85)' : '#4A4A44' }}>{desc}</p>
+    </article>
+  );
+};
+const hp = {
+  hero: { background: '#0A0A0A', color: '#fff', position: 'relative', overflow: 'hidden' },
+  heroInner: { maxWidth: 1200, margin: '0 auto', padding: '110px 40px 100px', position: 'relative', zIndex: 2 },
+  eyebrow: { fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 500, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.8)', display: 'inline-flex', alignItems: 'center', marginBottom: 32 },
+  bar: { display: 'inline-block', width: 32, height: 2, background: '#FFCB00', marginRight: 14 },
+  h1: { fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 128, lineHeight: 0.92, letterSpacing: '-0.015em', textTransform: 'uppercase', margin: '0 0 28px' },
+  sub: { fontFamily: 'Barlow, sans-serif', fontSize: 19, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)', maxWidth: 560, margin: '0 0 36px' },
+  ctas: { display: 'flex', gap: 14, marginBottom: 72, flexWrap: 'wrap' },
+  primary: { background: '#FFCB00', color: '#0A0A0A', border: 0, padding: '16px 28px', borderRadius: 4, cursor: 'pointer', fontFamily: 'Barlow, sans-serif', fontWeight: 700, fontSize: 14, letterSpacing: '0.1em', textTransform: 'uppercase' },
+  ghost: { background: 'transparent', color: '#fff', border: '2px solid rgba(255,255,255,0.25)', padding: '14px 24px', borderRadius: 4, cursor: 'pointer', fontFamily: 'Barlow, sans-serif', fontWeight: 600, fontSize: 14, letterSpacing: '0.1em', textTransform: 'uppercase' },
+  stats: { display: 'flex', gap: 56, paddingTop: 32, borderTop: '1px solid rgba(255,255,255,0.1)' },
+  heroImg: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '46%', objectFit: 'cover', objectPosition: 'center top', opacity: 0.6, zIndex: 1, filter: 'grayscale(0.3) contrast(1.05)', maskImage: 'linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)', WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)' },
+  heroGrad: { position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to right, #0A0A0A 40%, rgba(10,10,10,0.65) 70%, rgba(10,10,10,0.3) 100%)' },
+
+  section: { background: '#fff', padding: '96px 40px' },
+  inner: { maxWidth: 1200, margin: '0 auto' },
+  head: { maxWidth: 640, marginBottom: 56 },
+  eyebrowLight: { fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#6B6B64', marginBottom: 16 },
+  h2: { fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 56, lineHeight: 1, textTransform: 'uppercase', letterSpacing: '-0.005em', margin: '0 0 16px', color: '#0A0A0A' },
+  sectionSub: { fontFamily: 'Barlow, sans-serif', fontSize: 18, lineHeight: 1.55, color: '#4A4A44', margin: 0 },
+  progGrid: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 16 },
+  pCard: { background: '#fff', border: '1px solid #E6E6E1', borderRadius: 4, padding: 24 },
+  pTag: { fontFamily: 'Barlow, sans-serif', fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 16 },
+  pTitle: { fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 800, fontSize: 26, lineHeight: 1.05, textTransform: 'uppercase', color: '#0A0A0A', margin: '0 0 4px' },
+  pWeeks: { fontFamily: 'Barlow, sans-serif', fontSize: 13, marginBottom: 12 },
+  pDesc: { fontFamily: 'Barlow, sans-serif', fontSize: 14, lineHeight: 1.55, margin: 0 },
+  linkBtn: { background: 'transparent', border: 0, fontFamily: 'Barlow, sans-serif', fontWeight: 700, fontSize: 14, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#0A0A0A', borderBottom: '2px solid #FFCB00', paddingBottom: 2, cursor: 'pointer' },
+
+  steps: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24, borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 32 },
+  step: {},
+  stepNum: { fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 56, color: '#FFCB00', lineHeight: 1, marginBottom: 16 },
+  stepT: { fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 800, fontSize: 22, textTransform: 'uppercase', letterSpacing: '0.02em', marginBottom: 8 },
+  stepD: { fontFamily: 'Barlow, sans-serif', fontSize: 14, lineHeight: 1.55, color: 'rgba(255,255,255,0.7)' },
+
+  quoteGrid: { display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 },
+  quoteCard: { background: '#fff', border: '1px solid #E6E6E1', borderRadius: 4, padding: '32px 28px 28px', margin: 0 },
+  quoteMark: { fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 72, lineHeight: 0.6, color: '#FFCB00', marginBottom: 8 },
+  quote: { fontFamily: 'Barlow, sans-serif', fontSize: 19, lineHeight: 1.5, color: '#0A0A0A', margin: '0 0 24px', fontWeight: 500 },
+  quoteCap: { borderTop: '1px solid #E6E6E1', paddingTop: 14 },
+  quoteName: { fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 800, fontSize: 15, textTransform: 'uppercase', letterSpacing: '0.06em' },
+  quoteDog: { fontFamily: 'Barlow, sans-serif', fontSize: 13, color: '#6B6B64', marginTop: 2 },
+
+  ctaBlock: { maxWidth: 1200, margin: '0 auto', background: '#1A1A18', padding: '48px', borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, border: '1px solid rgba(255,255,255,0.08)' },
+};
+Object.assign(window, { HomePage });
+
+</script>
+
+<script type="text/babel">
+// AboutPage
+const AboutPage = ({ onBook }) => (
+  <>
+    <section style={ab.hero}>
+      <div style={ab.heroInner}>
+        <div style={ab.eyebrow}><span style={ab.bar} />About</div>
+        <h1 style={ab.h1}>Fifteen years.<br/>Hundreds of dogs.</h1>
+        <p style={ab.sub}>SafeK9 is a small training operation built on a single idea — that reliability comes from consistency, not gimmicks.</p>
+      </div>
+      <img src={window.__resources.heroDog} alt="" style={ab.heroImg} />
+      <div style={ab.heroGrad} />
+    </section>
+    <section style={ab.body}>
+      <div style={ab.inner}>
+        <div style={ab.bioWrap}>
+          <div>
+            <div style={ab.eyebrowL}>Who we are</div>
+            <h2 style={ab.h2}>Built for working breeds.<br/>Useful for every dog.</h2>
+          </div>
+          <div style={ab.bioText}>
+            <p>SafeK9 started with German Shepherds and Malinois — dogs that don't forgive inconsistent handling. The methodology we built for them turned out to work just as well for the family Labrador, the rescue mix, and the puppy that hasn't been spoiled yet.</p>
+            <p>We don't promise miracles. We promise a clear plan, consistent coaching, and a dog you can actually live with.</p>
+            <p><b>Placeholder bio.</b> This is where the trainer's story, credentials, and background go. Share yours and I'll write it in.</p>
+          </div>
+        </div>
+        <div style={ab.stats}>
+          <AStat num="15+" label="Years training" />
+          <AStat num="400+" label="Dogs trained" />
+          <AStat num="6–12wk" label="Typical program" />
+          <AStat num="24h" label="Reply time" />
+        </div>
+      </div>
+    </section>
+    <section style={ab.creds}>
+      <div style={ab.inner}>
+        <div style={ab.eyebrowL} style={{color:'#FFCB00'}}>Credentials</div>
+        <h2 style={{...ab.h2, color:'#fff'}}>Standards we hold.</h2>
+        <div style={ab.credGrid}>
+          {[
+            ['Certifications','Placeholder — list IACP, CCPDT, NADD, or any other credentials here.'],
+            ['Experience','Placeholder — police/military K9, sport titles (IPO/IGP), years in behavioural work.'],
+            ['Methodology','Balanced training. Clarity before correction. Marker-based with structured corrections when foundation is solid.'],
+            ['Commitments','No group puppy mills. No magic-wand claims. No training dogs we can\'t place safely.'],
+          ].map(([t,d])=>(
+            <div key={t} style={ab.credItem}>
+              <div style={ab.credT}>{t}</div>
+              <div style={ab.credD}>{d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section style={ab.cta}>
+      <div style={ab.ctaInner}>
+        <h2 style={{...ab.h2, margin:0}}>Let's meet your dog.</h2>
+        <button onClick={onBook} style={ab.btn}>Book consultation →</button>
+      </div>
+    </section>
+  </>
+);
+const AStat = ({ num, label }) => (
+  <div style={ab.statItem}>
+    <div style={ab.statNum}>{num}</div>
+    <div style={ab.statLbl}>{label}</div>
+  </div>
+);
+const ab = {
+  hero: { background: '#0A0A0A', color: '#fff', padding: '96px 40px', position: 'relative', overflow: 'hidden' },
+  heroInner: { maxWidth: 1200, margin: '0 auto', position: 'relative', zIndex: 2 },
+  eyebrow: { fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 500, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#FFCB00', display: 'inline-flex', alignItems: 'center', marginBottom: 24 },
+  bar: { display: 'inline-block', width: 32, height: 2, background: '#FFCB00', marginRight: 14 },
+  h1: { fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 88, lineHeight: 0.95, letterSpacing: '-0.01em', textTransform: 'uppercase', margin: '0 0 20px' },
+  sub: { fontFamily: 'Barlow, sans-serif', fontSize: 19, lineHeight: 1.55, color: 'rgba(255,255,255,0.75)', maxWidth: 560, margin: 0 },
+  heroImg: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '42%', objectFit: 'cover', opacity: 0.5, zIndex: 1, filter: 'grayscale(0.3)', maskImage: 'linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)', WebkitMaskImage: 'linear-gradient(to left, rgba(0,0,0,1) 30%, rgba(0,0,0,0) 100%)' },
+  heroGrad: { position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to right, #0A0A0A 45%, rgba(10,10,10,0.5) 75%, rgba(10,10,10,0.2) 100%)' },
+  body: { background: '#fff', padding: '96px 40px' },
+  inner: { maxWidth: 1100, margin: '0 auto' },
+  bioWrap: { display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: 56, marginBottom: 72 },
+  eyebrowL: { fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#6B6B64', marginBottom: 14 },
+  h2: { fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 48, lineHeight: 1, textTransform: 'uppercase', margin: 0 },
+  bioText: { fontFamily: 'Barlow, sans-serif', fontSize: 17, lineHeight: 1.65, color: '#2E2E2A' },
+  stats: { display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 24, paddingTop: 40, borderTop: '1px solid #E6E6E1' },
+  statItem: {},
+  statNum: { fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 56, color: '#0A0A0A', lineHeight: 1 },
+  statLbl: { fontFamily: 'Barlow, sans-serif', fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#6B6B64', marginTop: 6 },
+  creds: { background: '#0A0A0A', color: '#fff', padding: '96px 40px' },
+  credGrid: { display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 32, marginTop: 40 },
+  credItem: { borderTop: '2px solid #FFCB00', paddingTop: 18 },
+  credT: { fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 800, fontSize: 22, textTransform: 'uppercase', color: '#fff', marginBottom: 8 },
+  credD: { fontFamily: 'Barlow, sans-serif', fontSize: 15, lineHeight: 1.6, color: 'rgba(255,255,255,0.7)' },
+  cta: { background: '#FFCB00', padding: '72px 40px' },
+  ctaInner: { maxWidth: 1100, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, flexWrap: 'wrap' },
+  btn: { background: '#0A0A0A', color: '#fff', border: 0, padding: '16px 28px', borderRadius: 4, cursor: 'pointer', fontFamily: 'Barlow, sans-serif', fontWeight: 700, fontSize: 14, letterSpacing: '0.1em', textTransform: 'uppercase' },
+};
+Object.assign(window, { AboutPage });
+
+</script>
+<script type="text/babel">
+const App = () => {
+  const [page, setPage] = React.useState(() => localStorage.getItem('safek9-page') || 'home');
+  const [bookOpen, setBookOpen] = React.useState(false);
+  const nav = (p) => {
+    setPage(p);
+    localStorage.setItem('safek9-page', p);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+  const onBook = () => setBookOpen(true);
+  return (
+    <>
+      <SiteHeader current={page} nav={nav} onBook={onBook} />
+      <main data-screen-label={page}>
+        {page === 'home' && <HomePage nav={nav} onBook={onBook} />}
+        {page === 'programs' && <ProgramsPage onBook={onBook} />}
+        {page === 'approach' && <ApproachPage />}
+        {page === 'about' && <AboutPage onBook={onBook} />}
+        {page === 'contact' && <ContactPage />}
+      </main>
+      <SiteFooter nav={nav} />
+      <BookingModal open={bookOpen} onClose={() => setBookOpen(false)} />
+    </>
+  );
+};
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>

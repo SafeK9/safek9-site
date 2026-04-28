@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SafeK9 · Teaching People, Training Dogs</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html, body { margin: 0; padding: 0; background: #fff; }
+* { box-sizing: border-box; }
+#root { min-height: 100vh; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body { font-family: 'Barlow', system-ui, sans-serif; font-size: 17px; line-height: 1.55; color: #0A0A0A; }
+h1, h2, h3, h4 { margin: 0; }
+p { margin: 0 0 12px; }
+.nav-link { transition: color 120ms, border-color 120ms; }
+.nav-link:hover { color: #fff !important; border-bottom-color: rgba(255,203,0,0.5) !important; }
+.nav-link-active { color: #fff !important; border-bottom-color: #FFCB00 !important; }
+@media (max-width: 900px) {
+  .prog-grid { grid-template-columns: repeat(2,1fr) !important; }
+  .steps-grid { grid-template-columns: repeat(2,1fr) !important; }
+  .quote-grid { grid-template-columns: 1fr !important; }
+  .h1-hero { font-size: 72px !important; }
+  .cta-flex { flex-direction: column !important; align-items: flex-start !important; }
+}
+@media (max-width: 640px) {
+  .prog-grid { grid-template-columns: 1fr !important; }
+  .steps-grid { grid-template-columns: 1fr !important; }
+  .h1-hero { font-size: 52px !important; }
+  .header-nav { display: none !important; }
+  .stats-row { gap: 28px !important; }
+  .prog-card-cols { grid-template-columns: 1fr !important; }
+  .bio-grid { grid-template-columns: 1fr !important; }
+  .creds-grid { grid-template-columns: 1fr !important; }
+  .contact-grid { grid-template-columns: 1fr !important; }
+  .principles-grid { grid-template-columns: 1fr !important; }
+  .footer-top { grid-template-columns: 1fr !important; }
+  .footer-cols { grid-template-columns: repeat(2,1fr) !important; }
+  .section-pad { padding: 64px 24px !important; }
+  .hero-pad { padding: 72px 24px 64px !important; }
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+
+<script type="text/babel">
+
+/* ── HEADER ─────────────────────────────────────────────── */
+const SiteHeader = ({ current, nav, onBook }) => {
+  const links = [
+    { id: 'home', label: 'Home' },
+    { id: 'programs', label: 'Programs' },
+    { id: 'approach', label: 'Approach' },
+    { id: 'about', label: 'About' },
+    { id: 'contact', label: 'Contact' },
+  ];
+  return (
+    <header style={{ background: '#0A0A0A', display: 'flex', alignItems: 'center', padding: '0 40px', height: 76, gap: 40, position: 'sticky', top: 0, zIndex: 50, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+      <a href="#" onClick={e => { e.preventDefault(); nav('home'); }} style={{ display: 'flex', alignItems: 'center', textDecoration: 'none' }}>
+        <img src="assets/logo-transparent.png" alt="SafeK9" style={{ height: 36, display: 'block' }} />
+      </a>
+      <nav className="header-nav" style={{ display: 'flex', gap: 30, marginLeft: 20 }}>
+        {links.map(l => (
+          <a key={l.id} href="#"
+             onClick={e => { e.preventDefault(); nav(l.id); }}
+             className={`nav-link${current === l.id ? ' nav-link-active' : ''}`}
+             style={{ color: 'rgba(255,255,255,0.72)', textDecoration: 'none', fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 500, letterSpacing: '0.1em', textTransform: 'uppercase', padding: '8px 0', borderBottom: '2px solid transparent', cursor: 'pointer' }}>
+            {l.label}
+          </a>
+        ))}
+      </nav>
+      <div style={{ flex: 1 }} />
+      <button onClick={onBook} style={{ background: '#FFCB00', color: '#0A0A0A', border: 0, padding: '12px 20px', borderRadius: 4, cursor: 'pointer', fontFamily: 'Barlow, sans-serif', fontWeight: 700, fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
+        Book consultation
+      </button>
+    </header>
+  );
+};
+
+/* ── FOOTER ─────────────────────────────────────────────── */
+const FCol = ({ title, items, nav }) => (
+  <div>
+    <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 800, fontSize: 14, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#FFCB00', marginBottom: 14 }}>{title}</div>
+    <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+      {items.map(([t, to]) => (
+        <li key={t} style={{ padding: '5px 0' }}>
+          <a href="#" onClick={e => { e.preventDefault(); nav(to); }}
+             style={{ color: 'rgba(255,255,255,0.7)', textDecoration: 'none', fontFamily: 'Barlow, sans-serif', fontSize: 14, cursor: 'pointer' }}>{t}</a>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+const SiteFooter = ({ nav }) => (
+  <footer style={{ background: '#0A0A0A', color: '#fff', padding: '64px 40px 32px', borderTop: '3px solid #FFCB00' }}>
+    <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+      <div className="footer-top" style={{ display: 'grid', gridTemplateColumns: '1.3fr 2fr', gap: 40, paddingBottom: 40, borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+        <div>
+          <img src="assets/logo-transparent.png" alt="SafeK9" style={{ height: 44, display: 'block', marginBottom: 16 }} />
+          <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 12, fontWeight: 500, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.7)', marginBottom: 18 }}>
+            Teaching People <span style={{ color: '#FFCB00', margin: '0 4px' }}>|</span> Training Dogs
+          </div>
+          <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 14, color: 'rgba(255,255,255,0.6)', lineHeight: 1.55 }}>
+            Consultations by appointment.<br/>Reply within 24 hours.
+          </div>
+        </div>
+        <div className="footer-cols" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 28 }}>
+          <FCol title="Programs" nav={nav} items={[['Obedience I','programs'],['Off-leash reliability','programs'],['Personal protection','programs'],['Private coaching','programs'],['Board & train','programs']]} />
+          <FCol title="Company" nav={nav} items={[['About','about'],['Approach','approach'],['Contact','contact']]} />
+          <FCol title="Get in touch" nav={nav} items={[['Email us','contact'],['WhatsApp','contact'],['Book consultation','contact']]} />
+        </div>
+      </div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 20, flexWrap: 'wrap', gap: 12 }}>
+        <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 12, color: 'rgba(255,255,255,0.5)' }}>© {new Date().getFullYear()} SafeK9. All rights reserved.</div>
+        <div style={{ display: 'flex', gap: 20 }}>
+          {['Privacy','Terms'].map(t => (
+            <a key={t} href="#" style={{ color: 'rgba(255,255,255,0.7)', textDecoration: 'none', fontFamily: 'Barlow, sans-serif', fontSize: 14 }}>{t}</a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </footer>
+);
+
+/* ── BOOKING MODAL ──────────────────────────────────────── */
+const inputStyle = { fontFamily: 'Barlow, sans-serif', fontSize: 15, padding: '10px 12px', border: '1px solid #CFCFC8', borderRadius: 4, outline: 'none', background: '#fff', color: '#0A0A0A', width: '100%', boxSizing: 'border-box' };
+const lblStyle = { fontFamily: 'Barlow, sans-serif', fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#4A4A44' };
+
+const BmField = ({ label, ...props }) => (
+  <label style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
+    <span style={lblStyle}>{label}</span>
+    <input style={inputStyle} {...props} />
+  </label>
+);
+const BmSelect = ({ label, options, ...props }) => (
+  <label style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
+    <span style={lblStyle}>{label}</span>
+    <select style={inputStyle} {...props}>{options.map(o => <option key={o}>{o}</option>)}</select>
+  </label>
+);
+
+const BookingModal = ({ open, onClose }) => {
+  const [step, setStep] = React.useState(0);
+  const [form, setForm] = React.useState({ name:'', email:'', phone:'', dog:'', breed:'German Shepherd', age:'', program:'Obedience I', notes:'' });
+  if (!open) return null;
+  const upd = k => e => setForm({ ...form, [k]: e.target.value });
+  const close = () => { setStep(0); onClose(); };
+  return (
+    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(10,10,10,0.78)', zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
+      <div onClick={e => e.stopPropagation()} style={{ background: '#fff', borderRadius: 6, width: 'min(660px,100%)', padding: '36px 36px 32px', position: 'relative', maxHeight: '92vh', overflowY: 'auto' }}>
+        <button onClick={close} style={{ position: 'absolute', top: 14, right: 14, width: 32, height: 32, border: 0, background: 'transparent', fontSize: 28, cursor: 'pointer', color: '#6B6B64', lineHeight: 1, padding: 0 }}>×</button>
+        {step === 0 && <>
+          <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 12, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#6B6B64', marginBottom: 8 }}>Book a consultation</div>
+          <h2 style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 40, textTransform: 'uppercase', margin: '0 0 10px', lineHeight: 1 }}>Tell us about your dog.</h2>
+          <p style={{ fontFamily: 'Barlow, sans-serif', fontSize: 15, color: '#4A4A44', margin: '0 0 20px' }}>One hour. No sales pitch. We'll come back within 24 hours with a plan.</p>
+          <form onSubmit={e => { e.preventDefault(); setStep(1); }} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              <BmField label="Your name" value={form.name} onChange={upd('name')} required />
+              <BmField label="Phone" value={form.phone} onChange={upd('phone')} />
+            </div>
+            <BmField label="Email" type="email" value={form.email} onChange={upd('email')} required />
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              <BmField label="Dog's name" value={form.dog} onChange={upd('dog')} required />
+              <BmField label="Age" value={form.age} onChange={upd('age')} placeholder="e.g. 14 months" />
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+              <BmSelect label="Breed" value={form.breed} onChange={upd('breed')} options={['German Shepherd','Belgian Malinois','Dutch Shepherd','Rottweiler','Doberman','Labrador','Mixed breed','Other']} />
+              <BmSelect label="Program interest" value={form.program} onChange={upd('program')} options={['Obedience I','Off-Leash Reliability','Personal Protection','Board & Train','Private Coaching','Not sure yet']} />
+            </div>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span style={lblStyle}>What are you working on?</span>
+              <textarea rows="3" value={form.notes} onChange={upd('notes')} placeholder="Pulling on leash, reactivity, recall, off-leash..." style={{ ...inputStyle, resize: 'vertical' }} />
+            </label>
+            <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', marginTop: 10 }}>
+              <button type="button" onClick={onClose} style={{ background: 'transparent', color: '#0A0A0A', border: '2px solid #CFCFC8', padding: '11px 20px', borderRadius: 4, cursor: 'pointer', fontFamily: 'Barlow, sans-serif', fontWeight: 600, fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Cancel</button>
+              <button type="submit" style={{ background: '#FFCB00', color: '#0A0A0A', border: 0, padding: '13px 24px', borderRadius: 4, cursor: 'pointer', fontFamily: 'Barlow, sans-serif', fontWeight: 700, fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Request consultation →</button>
+            </div>
+          </form>
+        </>}
+        {step === 1 &&
+          <div style={{ textAlign: 'center', padding: '20px 0 10px' }}>
+            <div style={{ width: 64, height: 64, borderRadius: '50%', background: '#FFCB00', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 32, fontWeight: 800, margin: '0 auto 18px' }}>✓</div>
+            <h2 style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 40, textTransform: 'uppercase', margin: '0 0 10px', lineHeight: 1 }}>Request received.</h2>
+            <p style={{ fontFamily: 'Barlow, sans-serif', fontSize: 16, lineHeight: 1.55, color: '#4A4A44', margin: '0 0 28px' }}>We'll reach out within 24 hours.<br/>Check <b>{form.email || 'your email'}</b>.</p>
+            <button onClick={close} style={{ background: '#FFCB00', color: '#0A0A0A', border: 0, padding: '13px 24px', borderRadius: 4, cursor: 'pointer', fontFamily: 'Barlow, sans-serif', fontWeight: 700, fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Done</button>
+          </div>
+        }
+      </div>
+    </div>
+  );
+};
+
+/* ── HOME PAGE ──────────────────────────────────────────── */
+const YellowBtn = ({ onClick, children, style }) => (
+  <button onClick={onClick} style={{ background: '#FFCB00', color: '#0A0A0A', border: 0, padding: '16px 28px', borderRadius: 4, cursor: 'pointer', fontFamily: 'Barlow, sans-serif', fontWeight: 700, fontSize: 14, letterSpacing: '0.1em', textTransform: 'uppercase', ...style }}>{children}</button>
+);
+
+const HomePage = ({ nav, onBook }) => (
+  <>
+    <section style={{ background: '#0A0A0A', color: '#fff', position: 'relative', overflow: 'hidden' }}>
+      <div className="hero-pad" style={{ maxWidth: 1200, margin: '0 auto', padding: '110px 40px 100px', position: 'relative', zIndex: 2 }}>
+        <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 500, letterSpacing: '0.16em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.8)', display: 'inline-flex', alignItems: 'center', marginBottom: 32 }}>
+          <span style={{ display: 'inline-block', width: 32, height: 2, background: '#FFCB00', marginRight: 14 }} />
+          Teaching People <span style={{ color: '#FFCB00', margin: '0 8px' }}>|</span> Training Dogs
+        </div>
+        <h1 className="h1-hero" style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 128, lineHeight: 0.92, letterSpacing: '-0.015em', textTransform: 'uppercase', margin: '0 0 28px' }}>
+          Train <span style={{ color: '#FFCB00' }}>with</span><br/>purpose.
+        </h1>
+        <p style={{ fontFamily: 'Barlow, sans-serif', fontSize: 19, lineHeight: 1.55, color: 'rgba(255,255,255,0.78)', maxWidth: 560, margin: '0 0 36px' }}>
+          Structured obedience and working-dog programs. Six-week foundations. Private coaching. Every owner leaves with a plan — and a dog that follows it.
+        </p>
+        <div style={{ display: 'flex', gap: 14, marginBottom: 72, flexWrap: 'wrap' }}>
+          <YellowBtn onClick={onBook}>Book a consultation</YellowBtn>
+          <button onClick={() => nav('programs')} style={{ background: 'transparent', color: '#fff', border: '2px solid rgba(255,255,255,0.25)', padding: '14px 24px', borderRadius: 4, cursor: 'pointer', fontFamily: 'Barlow, sans-serif', fontWeight: 600, fontSize: 14, letterSpacing: '0.1em', textTransform: 'uppercase' }}>See programs →</button>
+        </div>
+        <div className="stats-row" style={{ display: 'flex', gap: 56, paddingTop: 32, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+          {[['15+','Years training'],['400+','Dogs trained'],['6wk','Foundation program']].map(([n,l]) => (
+            <div key={l}>
+              <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 48, lineHeight: 1, color: '#FFCB00' }}>{n}</div>
+              <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.6)', marginTop: 4 }}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <img src="assets/hero-dog.jpg" alt="" style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '46%', height: '100%', objectFit: 'cover', objectPosition: 'center top', opacity: 0.6, zIndex: 1, filter: 'grayscale(0.3) contrast(1.05)', WebkitMaskImage: 'linear-gradient(to left,rgba(0,0,0,1) 30%,rgba(0,0,0,0) 100%)', maskImage: 'linear-gradient(to left,rgba(0,0,0,1) 30%,rgba(0,0,0,0) 100%)' }} />
+      <div style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to right,#0A0A0A 40%,rgba(10,10,10,0.65) 70%,rgba(10,10,10,0.3) 100%)' }} />
+    </section>
+
+    <section className="section-pad" style={{ background: '#fff', padding: '96px 40px' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <div style={{ maxWidth: 640, marginBottom: 56 }}>
+          <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#6B6B64', marginBottom: 16 }}>Programs</div>
+          <h2 style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 56, lineHeight: 1, textTransform: 'uppercase', margin: '0 0 16px' }}>Every program starts with obedience.</h2>
+          <p style={{ fontFamily: 'Barlow, sans-serif', fontSize: 18, lineHeight: 1.55, color: '#4A4A44', margin: 0 }}>Nothing replaces foundation. Advanced work — protection, off-leash freedom, behavioural rehabilitation — only holds up on a disciplined base.</p>
+        </div>
+        <div className="prog-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 16 }}>
+          {[
+            { tag:'Foundation', title:'Obedience I', weeks:'6 weeks', desc:'Heel, sit, down, place, recall. Leash manners. House rules.', featured: false },
+            { tag:'Advanced', title:'Off-Leash Reliability', weeks:'8 weeks', desc:'Distraction-proof obedience away from the leash. Real-world drills.', featured: true },
+            { tag:'Working Dog', title:'Personal Protection', weeks:'12+ weeks', desc:'Structured protection work for handlers with a proven foundation.', featured: false },
+            { tag:'1:1', title:'Private Coaching', weeks:'Per session', desc:'Work directly with a trainer. Home visits available.', featured: false },
+          ].map(({ tag, title, weeks, desc, featured }) => (
+            <article key={title} style={{ background: featured ? '#FFCB00' : '#fff', border: `1px solid ${featured ? '#FFCB00' : '#E6E6E1'}`, borderRadius: 4, padding: 24 }}>
+              <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 16, color: featured ? 'rgba(10,10,10,0.7)' : '#6B6B64' }}>{tag}</div>
+              <h3 style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 800, fontSize: 26, lineHeight: 1.05, textTransform: 'uppercase', color: '#0A0A0A', margin: '0 0 4px' }}>{title}</h3>
+              <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 13, marginBottom: 12, color: featured ? 'rgba(10,10,10,0.7)' : '#6B6B64' }}>{weeks}</div>
+              <p style={{ fontFamily: 'Barlow, sans-serif', fontSize: 14, lineHeight: 1.55, margin: 0, color: featured ? 'rgba(10,10,10,0.85)' : '#4A4A44' }}>{desc}</p>
+            </article>
+          ))}
+        </div>
+        <div style={{ textAlign: 'center', marginTop: 40 }}>
+          <button onClick={() => nav('programs')} style={{ background: 'transparent', border: 0, fontFamily: 'Barlow, sans-serif', fontWeight: 700, fontSize: 14, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#0A0A0A', borderBottom: '2px solid #FFCB00', paddingBottom: 2, cursor: 'pointer' }}>See all programs →</button>
+        </div>
+      </div>
+    </section>
+
+    <section className="section-pad" style={{ background: '#0A0A0A', color: '#fff', padding: '96px 40px' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <div style={{ maxWidth: 680, marginBottom: 56 }}>
+          <div style={{ color: '#FFCB00', fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', marginBottom: 16, display: 'inline-flex', alignItems: 'center' }}>
+            <span style={{ display: 'inline-block', width: 32, height: 2, background: '#FFCB00', marginRight: 14 }} />Approach
+          </div>
+          <h2 style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 56, lineHeight: 1, textTransform: 'uppercase', margin: '0 0 16px', color: '#fff' }}>Clear. Consistent.<br/><span style={{ color: '#FFCB00' }}>Repeatable.</span></h2>
+          <p style={{ fontFamily: 'Barlow, sans-serif', fontSize: 18, lineHeight: 1.55, color: 'rgba(255,255,255,0.7)', margin: 0 }}>We teach people to handle their dogs. The dog gets reliable because the handler is reliable.</p>
+        </div>
+        <div className="steps-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 24, borderTop: '1px solid rgba(255,255,255,0.1)', paddingTop: 32 }}>
+          {[['01','Consult','We meet your dog. We watch, ask questions, plan. One hour. No sales pitch.'],['02','Foundation','Six weeks of structured obedience. You handle; we coach.'],['03','Proofing','Real-world distractions. Parks, streets, other dogs.'],['04','Maintain','Monthly tune-ups. Problems caught early. Reliability for life.']].map(([n,t,d]) => (
+            <div key={n}>
+              <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 56, color: '#FFCB00', lineHeight: 1, marginBottom: 16 }}>{n}</div>
+              <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 800, fontSize: 22, textTransform: 'uppercase', letterSpacing: '0.02em', marginBottom: 8 }}>{t}</div>
+              <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 14, lineHeight: 1.55, color: 'rgba(255,255,255,0.7)' }}>{d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section className="section-pad" style={{ background: '#FAFAF8', padding: '96px 40px' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#6B6B64', textAlign: 'center', marginBottom: 36 }}>From handlers</div>
+        <div className="quote-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 20 }}>
+          {[
+            ["Six weeks in and Ranger is a different dog. We're a different household.","Alex M.","Ranger · German Shepherd, 2yr"],
+            ["They taught me how to handle her. That's the part nobody else got right.","Priya D.","Juno · Malinois, 14mo"],
+            ["Off-leash in the park. I didn't think we'd get there. We got there.","Marcus T.","Bear · Shepherd mix, 3yr"],
+          ].map(([q,n,d],i) => (
+            <figure key={i} style={{ background: '#fff', border: '1px solid #E6E6E1', borderRadius: 4, padding: '32px 28px 28px', margin: 0 }}>
+              <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 72, lineHeight: 0.6, color: '#FFCB00', marginBottom: 8 }}>&ldquo;</div>
+              <blockquote style={{ fontFamily: 'Barlow, sans-serif', fontSize: 19, lineHeight: 1.5, color: '#0A0A0A', margin: '0 0 24px', fontWeight: 500 }}>{q}</blockquote>
+              <figcaption style={{ borderTop: '1px solid #E6E6E1', paddingTop: 14 }}>
+                <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 800, fontSize: 15, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{n}</div>
+                <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 13, color: '#6B6B64', marginTop: 2 }}>{d}</div>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section style={{ background: '#0A0A0A', padding: '72px 40px' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <div className="cta-flex" style={{ background: '#1A1A18', padding: 48, borderRadius: 6, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, border: '1px solid rgba(255,255,255,0.08)' }}>
+          <div>
+            <div style={{ color: '#FFCB00', fontFamily: 'Barlow, sans-serif', fontSize: 12, letterSpacing: '0.16em', textTransform: 'uppercase', fontWeight: 600, marginBottom: 8 }}>Ready to start</div>
+            <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 44, textTransform: 'uppercase', color: '#fff', lineHeight: 1 }}>Build the dog you need.</div>
+            <div style={{ color: 'rgba(255,255,255,0.7)', fontFamily: 'Barlow, sans-serif', fontSize: 15, marginTop: 8 }}>Consultations typically booked two weeks out.</div>
+          </div>
+          <YellowBtn onClick={onBook} style={{ whiteSpace: 'nowrap' }}>Book consultation →</YellowBtn>
+        </div>
+      </div>
+    </section>
+  </>
+);
+
+/* ── PROGRAMS PAGE ──────────────────────────────────────── */
+const PROGS = [
+  { tag:'Foundation', title:'Obedience I', weeks:'6 weeks · 3× weekly', price:'From $1,200', desc:"Heel, sit, down, place, recall. Leash manners. House rules. Built on clarity and consistency.", incl:['Initial evaluation','18 handler-led sessions','Take-home drills','6-month check-in'] },
+  { tag:'Advanced', title:'Off-Leash Reliability', weeks:'8 weeks · 3× weekly', price:'From $1,800', desc:'Distraction-proof obedience away from the leash. Parks, streets, trailheads.', incl:['Prerequisite: Obedience I or equivalent','24 proofing sessions','E-collar conditioning','Location-based drills'], featured:true },
+  { tag:'Working Dog', title:'Personal Protection', weeks:'12+ weeks', price:'By assessment', desc:'Structured protection work for handlers with a proven foundation. Vetted breeds only.', incl:['Temperament evaluation required','Progressive bite-work curriculum','Handler certification','Ongoing maintenance'] },
+  { tag:'Board & Train', title:'Board & Train', weeks:'2–4 weeks', price:'From $2,400/wk', desc:'Your dog stays with us. Intensive daily training. You train at handoff.', incl:['Daily training + care','Video updates','2-day handoff training','30-day follow-up'] },
+  { tag:'1:1', title:'Private Coaching', weeks:'Per session', price:'$180/hr', desc:'Work directly with a trainer on your specific situation. Home visits available.', incl:['In-home or on-location','Custom program','Family included','Flexible scheduling'] },
+  { tag:'Puppy', title:'Puppy Foundation', weeks:'4 weeks · 2× weekly', price:'From $600', desc:'Socialisation, crate, toilet, leash intro, name recognition. For dogs under 16 weeks.', incl:['8 group sessions','Socialisation framework','Crate & house training plan','Foundation for Obedience I'] },
+];
+
+const ProgramsPage = ({ onBook }) => (
+  <>
+    <section className="section-pad" style={{ background: '#0A0A0A', color: '#fff', padding: '96px 40px' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 500, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#FFCB00', display: 'inline-flex', alignItems: 'center', marginBottom: 24 }}>
+          <span style={{ display: 'inline-block', width: 32, height: 2, background: '#FFCB00', marginRight: 14 }} />Programs
+        </div>
+        <h1 className="h1-hero" style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 88, lineHeight: 0.95, letterSpacing: '-0.01em', textTransform: 'uppercase', margin: '0 0 20px' }}>Pick the program<br/>that fits your dog.</h1>
+        <p style={{ fontFamily: 'Barlow, sans-serif', fontSize: 19, lineHeight: 1.55, color: 'rgba(255,255,255,0.75)', maxWidth: 640, margin: 0 }}>Every program starts with a consultation. We'll tell you straight whether you're in the right place — and what your dog needs first.</p>
+      </div>
+    </section>
+    <section className="section-pad" style={{ background: '#fff', padding: '80px 40px' }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
+        {PROGS.map(p => (
+          <article key={p.title} className="prog-card-cols" style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 48, border: `1px solid ${p.featured ? '#FFCB00' : '#E6E6E1'}`, borderRadius: 6, padding: '36px 40px', background: p.featured ? '#FFCB00' : '#fff' }}>
+            <div>
+              <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 11, fontWeight: 600, letterSpacing: '0.14em', textTransform: 'uppercase', marginBottom: 12, color: p.featured ? 'rgba(10,10,10,0.7)' : '#6B6B64' }}>{p.tag}</div>
+              <h2 style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 40, lineHeight: 1, textTransform: 'uppercase', margin: '0 0 10px', color: '#0A0A0A' }}>{p.title}</h2>
+              <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 14, color: '#6B6B64', marginBottom: 16, display: 'flex', gap: 8, alignItems: 'center' }}>
+                <span>{p.weeks}</span><span style={{ color: '#CFCFC8' }}>·</span><span>{p.price}</span>
+              </div>
+              <p style={{ fontFamily: 'Barlow, sans-serif', fontSize: 16, lineHeight: 1.55, margin: 0, color: p.featured ? 'rgba(10,10,10,0.85)' : '#4A4A44' }}>{p.desc}</p>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 800, fontSize: 13, letterSpacing: '0.12em', textTransform: 'uppercase', color: p.featured ? 'rgba(10,10,10,0.7)' : '#6B6B64' }}>Includes</div>
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0, flex: 1 }}>
+                {p.incl.map(i => (
+                  <li key={i} style={{ fontFamily: 'Barlow, sans-serif', fontSize: 14, padding: '4px 0', lineHeight: 1.4, color: p.featured ? '#0A0A0A' : '#2E2E2A' }}>
+                    <span style={{ color: p.featured ? '#0A0A0A' : '#FFCB00', marginRight: 8 }}>▸</span>{i}
+                  </li>
+                ))}
+              </ul>
+              <button onClick={onBook} style={{ alignSelf: 'flex-start', border: 0, padding: '13px 22px', borderRadius: 4, cursor: 'pointer', fontFamily: 'Barlow, sans-serif', fontWeight: 700, fontSize: 13, letterSpacing: '0.1em', textTransform: 'uppercase', marginTop: 8, background: p.featured ? '#0A0A0A' : '#FFCB00', color: p.featured ? '#FFCB00' : '#0A0A0A' }}>Book a consultation →</button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  </>
+);
+
+/* ── APPROACH PAGE ──────────────────────────────────────── */
+const ApproachPage = () => (
+  <>
+    <section className="section-pad" style={{ background: '#0A0A0A', color: '#fff', padding: '96px 40px' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+        <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 500, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#FFCB00', display: 'inline-flex', alignItems: 'center', marginBottom: 24 }}>
+          <span style={{ display: 'inline-block', width: 32, height: 2, background: '#FFCB00', marginRight: 14 }} />Approach
+        </div>
+        <h1 className="h1-hero" style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 88, lineHeight: 0.95, letterSpacing: '-0.01em', textTransform: 'uppercase', margin: '0 0 20px' }}>
+          We teach people.<br/><span style={{ color: '#FFCB00' }}>The dog follows.</span>
+        </h1>
+        <p style={{ fontFamily: 'Barlow, sans-serif', fontSize: 19, lineHeight: 1.55, color: 'rgba(255,255,255,0.75)', maxWidth: 640, margin: 0 }}>The handler is the variable. Get clear, consistent, and timely — and the dog's behaviour sorts itself out.</p>
+      </div>
+    </section>
+    <section className="section-pad" style={{ background: '#fff', padding: '96px 40px' }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+        {[
+          ['01','Consult',"We meet your dog in person. We watch you both, ask questions, and give you a straight answer about what needs to happen next. No sales pitch, no canned program."],
+          ['02','Foundation',"Six weeks of structured obedience. Three sessions a week. You handle — we coach. By the end you have a dog that reliably heels, sits, downs, places, and recalls on-leash in a distracted environment."],
+          ['03','Proofing',"We move training out of the quiet room. Parks. Streets. Other dogs. Strangers. If it doesn't hold up with distractions, it doesn't hold up."],
+          ['04','Maintain',"A trained dog stays trained because the handler keeps working. Monthly tune-ups catch drift early. Problems get handled before they become patterns."],
+        ].map(([n,t,d]) => (
+          <div key={n} style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: 32, alignItems: 'start', padding: '48px 0', borderBottom: '1px solid #E6E6E1' }}>
+            <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 88, color: '#FFCB00', lineHeight: 1 }}>{n}</div>
+            <div>
+              <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 800, fontSize: 32, textTransform: 'uppercase', marginBottom: 12, color: '#0A0A0A' }}>{t}</div>
+              <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 17, lineHeight: 1.6, color: '#4A4A44' }}>{d}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+    <section className="section-pad" style={{ background: '#FAFAF8', padding: '96px 40px' }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+        <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#6B6B64', marginBottom: 14 }}>What we believe</div>
+        <h2 style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 56, lineHeight: 1, textTransform: 'uppercase', margin: '0 0 40px' }}>Principles</h2>
+        <div className="principles-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 32 }}>
+          {[
+            ['Clarity before correction',"A dog can't get it right if it doesn't know what \"right\" is. Teach first, proof second, correct third."],
+            ['Structure is kindness',"A dog with rules and a job is a calm dog. Freedom is earned through reliability, not given by default."],
+            ['The handler handles',"We don't train your dog for you. We build the skill in you. A trained dog with an untrained handler regresses in a week."],
+            ['Real-world or nothing',"If it only works in the training yard, it doesn't work. Every drill graduates into the environment you actually live in."],
+          ].map(([t,d]) => (
+            <div key={t} style={{ borderLeft: '3px solid #FFCB00', paddingLeft: 20 }}>
+              <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 800, fontSize: 22, textTransform: 'uppercase', color: '#0A0A0A', marginBottom: 8 }}>{t}</div>
+              <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 15, lineHeight: 1.6, color: '#4A4A44' }}>{d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </>
+);
+
+/* ── ABOUT PAGE ─────────────────────────────────────────── */
+const AboutPage = ({ onBook }) => (
+  <>
+    <section className="section-pad" style={{ background: '#0A0A0A', color: '#fff', padding: '96px 40px', position: 'relative', overflow: 'hidden' }}>
+      <div style={{ maxWidth: 1200, margin: '0 auto', position: 'relative', zIndex: 2 }}>
+        <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 500, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#FFCB00', display: 'inline-flex', alignItems: 'center', marginBottom: 24 }}>
+          <span style={{ display: 'inline-block', width: 32, height: 2, background: '#FFCB00', marginRight: 14 }} />About
+        </div>
+        <h1 className="h1-hero" style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 88, lineHeight: 0.95, letterSpacing: '-0.01em', textTransform: 'uppercase', margin: '0 0 20px' }}>Fifteen years.<br/>Hundreds of dogs.</h1>
+        <p style={{ fontFamily: 'Barlow, sans-serif', fontSize: 19, lineHeight: 1.55, color: 'rgba(255,255,255,0.75)', maxWidth: 560, margin: 0 }}>SafeK9 is a small training operation built on a single idea — that reliability comes from consistency, not gimmicks.</p>
+      </div>
+      <img src="assets/hero-dog.jpg" alt="" style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '42%', height: '100%', objectFit: 'cover', opacity: 0.5, zIndex: 1, filter: 'grayscale(0.3)', WebkitMaskImage: 'linear-gradient(to left,rgba(0,0,0,1) 30%,rgba(0,0,0,0) 100%)', maskImage: 'linear-gradient(to left,rgba(0,0,0,1) 30%,rgba(0,0,0,0) 100%)' }} />
+      <div style={{ position: 'absolute', inset: 0, zIndex: 1, pointerEvents: 'none', background: 'linear-gradient(to right,#0A0A0A 45%,rgba(10,10,10,0.5) 75%,rgba(10,10,10,0.2) 100%)' }} />
+    </section>
+    <section className="section-pad" style={{ background: '#fff', padding: '96px 40px' }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+        <div className="bio-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1.4fr', gap: 56, marginBottom: 72 }}>
+          <div>
+            <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#6B6B64', marginBottom: 14 }}>Who we are</div>
+            <h2 style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 48, lineHeight: 1, textTransform: 'uppercase' }}>Built for working breeds.<br/>Useful for every dog.</h2>
+          </div>
+          <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 17, lineHeight: 1.65, color: '#2E2E2A' }}>
+            <p>SafeK9 started with German Shepherds and Malinois — dogs that don't forgive inconsistent handling. The methodology we built for them turned out to work just as well for the family Labrador, the rescue mix, and the puppy that hasn't been spoiled yet.</p>
+            <p>We don't promise miracles. We promise a clear plan, consistent coaching, and a dog you can actually live with.</p>
+            <p><b>Placeholder bio.</b> This is where the trainer's story, credentials, and background go. Share yours and we'll write it in.</p>
+          </div>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 24, paddingTop: 40, borderTop: '1px solid #E6E6E1' }}>
+          {[['15+','Years training'],['400+','Dogs trained'],['6–12wk','Typical program'],['24h','Reply time']].map(([n,l]) => (
+            <div key={l}>
+              <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 56, color: '#0A0A0A', lineHeight: 1 }}>{n}</div>
+              <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 12, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#6B6B64', marginTop: 6 }}>{l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section className="section-pad" style={{ background: '#0A0A0A', color: '#fff', padding: '96px 40px' }}>
+      <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+        <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 600, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#FFCB00', marginBottom: 14 }}>Credentials</div>
+        <h2 style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 56, lineHeight: 1, textTransform: 'uppercase', margin: '0 0 40px', color: '#fff' }}>Standards we hold.</h2>
+        <div className="creds-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2,1fr)', gap: 32 }}>
+          {[
+            ['Certifications','Placeholder — list IACP, CCPDT, NADD, or any other credentials here.'],
+            ['Experience','Placeholder — police/military K9, sport titles (IPO/IGP), years in behavioural work.'],
+            ['Methodology','Balanced training. Clarity before correction. Marker-based with structured corrections when foundation is solid.'],
+            ['Commitments',"No group puppy mills. No magic-wand claims. No training dogs we can't place safely."],
+          ].map(([t,d]) => (
+            <div key={t} style={{ borderTop: '2px solid #FFCB00', paddingTop: 18 }}>
+              <div style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 800, fontSize: 22, textTransform: 'uppercase', color: '#fff', marginBottom: 8 }}>{t}</div>
+              <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 15, lineHeight: 1.6, color: 'rgba(255,255,255,0.7)' }}>{d}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+    <section style={{ background: '#FFCB00', padding: '72px 40px' }}>
+      <div className="cta-flex" style={{ maxWidth: 1100, margin: '0 auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 24, flexWrap: 'wrap' }}>
+        <h2 style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 48, lineHeight: 1, textTransform: 'uppercase', margin: 0 }}>Let's meet your dog.</h2>
+        <button onClick={onBook} style={{ background: '#0A0A0A', color: '#fff', border: 0, padding: '16px 28px', borderRadius: 4, cursor: 'pointer', fontFamily: 'Barlow, sans-serif', fontWeight: 700, fontSize: 14, letterSpacing: '0.1em', textTransform: 'uppercase' }}>Book consultation →</button>
+      </div>
+    </section>
+  </>
+);
+
+/* ── CONTACT PAGE ───────────────────────────────────────── */
+const CpField = ({ label, ...props }) => (
+  <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+    <span style={{ fontFamily: 'Barlow, sans-serif', fontSize: 11, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#4A4A44' }}>{label}</span>
+    <input style={{ fontFamily: 'Barlow, sans-serif', fontSize: 15, padding: '11px 13px', border: '1px solid #CFCFC8', borderRadius: 4, outline: 'none', background: '#fff', color: '#0A0A0A', width: '100%', boxSizing: 'border-box' }} {...props} />
+  </label>
+);
+
+const ContactPage = () => {
+  const [form, setForm] = React.useState({ name:'', email:'', dog:'', message:'' });
+  const [sent, setSent] = React.useState(false);
+  const upd = k => e => setForm({ ...form, [k]: e.target.value });
+  return (
+    <>
+      <section className="section-pad" style={{ background: '#0A0A0A', color: '#fff', padding: '96px 40px' }}>
+        <div style={{ maxWidth: 1200, margin: '0 auto' }}>
+          <div style={{ fontFamily: 'Barlow, sans-serif', fontSize: 13, fontWeight: 500, letterSpacing: '0.16em', textTransform: 'uppercase', color: '#FFCB00', display: 'inline-flex', alignItems: 'center', marginBottom: 24 }}>
+            <span style={{ display: 'inline-block', width: 32, height: 2, background: '#FFCB00', marginRight: 14 }} />Contact
+          </div>
+          <h1 className="h1-hero" style={{ fontFamily: 'Barlow Condensed, sans-serif', fontWeight: 900, fontSize: 88, lineHeight: 0.95, letterSpacing: '-0.01em', textTransform: 'uppercase', margin: '0 0 20px' }}>Tell us about<br/>your dog.</h1>
+          <p style={{ fontFamily: 'Barlow, sans-serif', fontSize: 19, lineHeight: 1.55, color: 'rgba(255,255,255,0.75)', maxWidth: 640, margin: 0 }}>We reply within 24 hours. No canned responses — you'll hear back from a trainer.</p>
+        </div>
+      </section>
+      <section className="section-pad" style={{ background: '#fff', padding: '96px 40px' }}>
+        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
+          <div className="contact-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 56 }}>
+            <div>
+              {[
+                { label:'Email', content:<a href="mailto:hello@safek9.com" style={{ fontFamily:'Barlow,sans-serif', fontSize:19, color:'#0A0A0A', textDecoration:'none', borderBottom:'2px solid #FFCB00', paddingBottom:2 }}>hello@safek9.com</a>, note:null },
+                { label:'Phone / WhatsApp', content:<a href="tel:+15550000000" style={{ fontFamily:'Barlow,sans-serif', fontSize:19, color:'#0A0A0A', textDecoration:'none', borderBottom:'2px solid #FFCB00', paddingBottom:2 }}>+1 (555) 000-0000</a>, note:'Placeholder — replace with real contact info.' },
+                { label:'Hours', content:<div style={{ fontFamily:'Barlow,sans-serif', fontSize:15, color:'#2E2E2A', lineHeight:1.6 }}>Mon – Fri · 8am – 6pm<br/>Sat · 9am – 2pm<br/>Sun · closed</div>, note:null },
+                { label:'Service area', content:<div style={{ fontFamily:'Barlow,sans-serif', fontSize:15, color:'#2E2E2A', lineHeight:1.6 }}>Placeholder — city/region. In-home visits within 30 miles.</div>, note:null },
+              ].map(({ label, content, note }) => (
+                <div key={label} style={{ padding:'20px 0', borderBottom:'1px solid #E6E6E1' }}>
+                  <div style={{ fontFamily:'Barlow Condensed,sans-serif', fontWeight:800, fontSize:13, letterSpacing:'0.14em', textTransform:'uppercase', color:'#6B6B64', marginBottom:8 }}>{label}</div>
+                  {content}
+                  {note && <div style={{ fontFamily:'Barlow,sans-serif', fontSize:12, color:'#9B9B94', marginTop:4 }}>{note}</div>}
+                </div>
+              ))}
+            </div>
+            <div>
+              {!sent ? (
+                <form onSubmit={e => { e.preventDefault(); setSent(true); }} style={{ background:'#FAFAF8', border:'1px solid #E6E6E1', borderRadius:6, padding:'32px 32px 28px', display:'flex', flexDirection:'column', gap:14 }}>
+                  <div style={{ fontFamily:'Barlow Condensed,sans-serif', fontWeight:900, fontSize:28, textTransform:'uppercase', color:'#0A0A0A', margin:'0 0 6px' }}>Send a message</div>
+                  <CpField label="Your name" value={form.name} onChange={upd('name')} required />
+                  <CpField label="Email" type="email" value={form.email} onChange={upd('email')} required />
+                  <CpField label="Dog's name & breed" value={form.dog} onChange={upd('dog')} />
+                  <label style={{ display:'flex', flexDirection:'column', gap:6 }}>
+                    <span style={{ fontFamily:'Barlow,sans-serif', fontSize:11, fontWeight:600, letterSpacing:'0.12em', textTransform:'uppercase', color:'#4A4A44' }}>What are you working on?</span>
+                    <textarea rows="5" value={form.message} onChange={upd('message')} placeholder="Pulling on leash, reactivity, recall, off-leash, general training..." style={{ fontFamily:'Barlow,sans-serif', fontSize:15, padding:'11px 13px', border:'1px solid #CFCFC8', borderRadius:4, outline:'none', background:'#fff', color:'#0A0A0A', width:'100%', boxSizing:'border-box', resize:'vertical' }} />
+                  </label>
+                  <button type="submit" style={{ background:'#FFCB00', color:'#0A0A0A', border:0, padding:'14px 24px', borderRadius:4, cursor:'pointer', fontFamily:'Barlow,sans-serif', fontWeight:700, fontSize:13, letterSpacing:'0.1em', textTransform:'uppercase', alignSelf:'flex-start', marginTop:6 }}>Send message →</button>
+                </form>
+              ) : (
+                <div style={{ background:'#FAFAF8', border:'1px solid #E6E6E1', borderRadius:6, padding:'56px 32px', display:'flex', flexDirection:'column', alignItems:'center', textAlign:'center', gap:14 }}>
+                  <div style={{ width:64, height:64, borderRadius:'50%', background:'#FFCB00', display:'flex', alignItems:'center', justifyContent:'center', fontSize:32, fontWeight:800 }}>✓</div>
+                  <div style={{ fontFamily:'Barlow Condensed,sans-serif', fontWeight:900, fontSize:28, textTransform:'uppercase', color:'#0A0A0A' }}>Got it. Thank you.</div>
+                  <p style={{ fontFamily:'Barlow,sans-serif', color:'#4A4A44', margin:0 }}>We'll reply to <b>{form.email}</b> within 24 hours.</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+};
+
+/* ── APP ────────────────────────────────────────────────── */
+const App = () => {
+  const [page, setPage] = React.useState(() => localStorage.getItem('safek9-page') || 'home');
+  const [bookOpen, setBookOpen] = React.useState(false);
+  const nav = p => { setPage(p); localStorage.setItem('safek9-page', p); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const onBook = () => setBookOpen(true);
+  return (
+    <>
+      <SiteHeader current={page} nav={nav} onBook={onBook} />
+      <main>
+        {page === 'home'     && <HomePage nav={nav} onBook={onBook} />}
+        {page === 'programs' && <ProgramsPage onBook={onBook} />}
+        {page === 'approach' && <ApproachPage />}
+        {page === 'about'    && <AboutPage onBook={onBook} />}
+        {page === 'contact'  && <ContactPage />}
+      </main>
+      <SiteFooter nav={nav} />
+      <BookingModal open={bookOpen} onClose={() => setBookOpen(false)} />
+    </>
+  );
+};
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
